@@ -50,7 +50,7 @@ jobs:
         run: |
           xmllint --noout configs/sysmon/*.xml
           # a Wazuh rules file holds several top-level elements (<var>, <group>): check each inside a root
-          for f in configs/wazuh/rules/*.xml; do { echo '<root>'; cat "$f"; echo '</root>'; } | xmllint --noout - || exit 1; done
+          for f in configs/wazuh/rules/*.xml configs/wazuh/decoders/*.xml; do { echo '<root>'; cat "$f"; echo '</root>'; } | xmllint --noout - || exit 1; done
       - name: YAML
         run: yamllint -c .yamllint.yml .
       - name: Render lab config and check HAProxy

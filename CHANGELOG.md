@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Fixed: malware found by ClamAV was never reported or quarantined.** `clamd` writes its own log file in a format
+  the Wazuh decoders do not read, so rule 100150 never fired on a Linux endpoint. The lab test used a syslog line that
+  this configuration does not produce. A decoder now reads the real format, and the quarantine script takes the file
+  from the alert. Checked with ClamAV 1.5.5: found, reported and quarantined within 12 seconds. Run the Ansible
+  playbook on the master, and update the response scripts on the endpoints.
+
 ## 1.1.0 - 2026-12-24
 
 ### Detection

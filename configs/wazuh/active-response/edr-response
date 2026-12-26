@@ -102,7 +102,11 @@ read -r INPUT || INPUT=""
 case "$INPUT" in
   *'"quarantine"'*)
     path=$(json_get path)
-    [ -n "$path" ] || path=$(json_get full_log | sed -n 's/^\([^:]*\): .* FOUND$/\1/p')
+    # A ClamAV detection carries the file as "url", the name Wazuh's own clamd decoder gives it.
+    # Every ClamAV line format puts the path before the last ": ", after a "-> " or a "clamd[pid]: ".
+    [ -n "$path" ] || path=$(json_get url)
+    [ -n "$path" ] || path=$(json_get full_log | sed -n 's/^\(.* -> \|.*clamd\[[0-9]*\]: \)\{0,1\}\(\/.*\): [^ ]* FOUND$/\2/p')
+    case "$path" in /*) ;; *) log "action=quarantine status=failed reason=no-file-in-alert"; exit 1 ;; esac
     quarantine "$path" ;;
   *'"kill"'*)
     target=$(json_get processId)

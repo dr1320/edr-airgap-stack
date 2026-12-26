@@ -27,6 +27,16 @@
     validate: "xmllint --noout --recover %s"
   notify: Restart wazuh-manager
 
+- name: EDR decoders
+  ansible.builtin.copy:
+    src: "{{ edr_configs_dir }}/wazuh/decoders/"
+    dest: /var/ossec/etc/decoders/
+    owner: wazuh
+    group: wazuh
+    mode: "0660"
+  notify: Restart wazuh-manager
+  when: wazuh_node_type == 'master'
+
 - name: EDR rules
   ansible.builtin.copy:
     src: "{{ edr_configs_dir }}/wazuh/rules/"

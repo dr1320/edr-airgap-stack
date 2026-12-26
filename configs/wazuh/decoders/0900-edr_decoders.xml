@@ -1,0 +1,14 @@
+<!--
+  ClamAV writes its own log file (LogFile, LogTime in configs/clamav/clamd.conf.j2), which the
+  Wazuh decoders for clamd do not read: they expect syslog lines. Same decoder name, so the
+  Wazuh rules for clamd (52500 and up) and rule 100150 apply to both formats.
+    Sat Dec 26 20:06:10 2026 -> /srv/data/x.elf: Win.Test.EICAR_HDB-1(44d8...:68) FOUND
+-->
+<decoder name="clamd">
+  <prematch>^\w\w\w \w\w\w\s+\d+ \d\d:\d\d:\d\d \d\d\d\d -> </prematch>
+</decoder>
+<decoder name="clamd-file-found">
+  <parent>clamd</parent>
+  <regex type="pcre2">-> (.+): (\S+) FOUND$</regex>
+  <order>url, extra_data</order>
+</decoder>

@@ -43,6 +43,9 @@ def test_fim_realtime_detection():
 LOGTEST_CASES = [
     # (event, log_format, location, expected rule id)
     ("Dec 23 10:00:00 host edr: edr-selftest: marker=abc", "syslog", "/var/log/edr-selftest.log", "100001"),
+    # As clamd 1.5.5 writes it with configs/clamav/clamd.conf.j2, and as it reaches syslog on other setups
+    ("Sat Dec 26 20:06:10 2026 -> /home/u/a b.exe: Win.Test.EICAR_HDB-1(44d88612fea8a8f36de82e1278abb02f:68) FOUND", "syslog",
+     "/var/log/clamav/clamd.log", "100150"),
     ("Dec 23 10:00:00 host clamd[123]: /home/u/x.exe: Win.Test.EICAR_HDB-1 FOUND", "syslog", "/var/log/clamav/clamd.log", "100150"),
     ("2026/12/23 10:00:00 edr-response: action=isolate status=ok allowed=10.30.0.10,", "syslog",
      "/var/ossec/logs/active-responses.log", "100700"),
@@ -56,7 +59,7 @@ LOGTEST_CASES = [
 ]
 
 
-@pytest.mark.parametrize("event,fmt,location,rule", LOGTEST_CASES, ids=[c[3] for c in LOGTEST_CASES])
+@pytest.mark.parametrize("event,fmt,location,rule", LOGTEST_CASES, ids=[f"{c[3]}-{i}" for i, c in enumerate(LOGTEST_CASES)])
 def test_custom_rules_logtest(event, fmt, location, rule):
     res = Api().call("PUT", "/logtest", body={"event": event, "log_format": fmt, "location": location})
     out = res["data"]["output"]
